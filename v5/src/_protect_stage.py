@@ -341,7 +341,7 @@ def compile_modules(root: Path, targets) -> tuple:
     present = [name for name in targets if (root / (name + ".py")).is_file()]
     if not present:
         return [], "stage 里没有可编译的目标"
-    msvc = ensure_msvc_env(root)
+    msvc = ensure_msvc_env(root) if os.name == "nt" else "native-compiler"
     if "still-missing" in msvc or msvc.startswith(("vcvars-not-found", "vcvars-spawn",
                                                    "vcvars-empty-env")):
         return [], "no-compiler: %s" % msvc

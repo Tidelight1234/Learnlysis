@@ -4,4 +4,4 @@
 d="$(cd "$(dirname "$0")" && pwd)"
 while [[ "$d" != "/" && ! -f "$d/build_macos.sh" ]]; do d="$(dirname "$d")"; done
 [[ -f "$d/build_macos.sh" ]] || { echo "找不到仓库根的 build_macos.sh（从 $(dirname "$0") 往上）" >&2; exit 1; }
-exec "$d/build_macos.sh" v5 "$@"
+exec bash "$d/build_macos.sh" v5 "$@"
