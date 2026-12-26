@@ -26,7 +26,9 @@ def get_app_dir():
         return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # 构建 data 目录路径（可写目录）
-data_dir = os.path.join(get_app_dir(), "data")
+data_dir = (os.path.join(os.path.expanduser("~"), "Library", "Application Support", "Learnlysis", "data")
+            if sys.platform == "darwin" and getattr(sys, "frozen", False)
+            else os.path.join(get_app_dir(), "data"))
 
 # 创建目录（如果不存在）
 os.makedirs(data_dir, exist_ok=True)
