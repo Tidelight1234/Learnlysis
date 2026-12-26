@@ -53,14 +53,33 @@ def test_key_is_written_as_ciphertext(settings_file):
     with open(settings_file, encoding="utf-8") as handle:
         raw = handle.read()
     assert KEY not in raw, "明文 key 泄露到磁盘"
-    assert raw.count(secure_store.DPAPI_PREFIX) >= 1
+    # A Windows sandbox may expose DPAPI but refuse encryption. In that case
+    # persistence must fail closed, exactly as on a non-Windows platform.
+    saved = _disk_provider(settings_file)
+    if saved["api_key"]:
+        assert secure_store.available()
+        assert raw.count(secure_store.DPAPI_PREFIX) >= 1
+        assert saved["persist_key"]
+    else:
+        assert not saved["persist_key"]
     assert store.api_key() == KEY
 
 
 def test_key_survives_reload(settings_file):
     """重新装载一份镜像（模拟重启程序）能解回同一个明文。"""
     ai_settings.AiSettings().set_provider(api_key=KEY, persist_key=True)
-    assert ai_settings.AiSettings().api_key() == KEY
+    expected = KEY if _disk_provider(settings_file)["api_key"] else ""
+    assert ai_settings.AiSettings().api_key() == expected
+
+
+def test_protection_failure_never_writes_plaintext(settings_file, monkeypatch):
+    monkeypatch.setattr(secure_store, "protect", lambda value: None)
+    store = ai_settings.AiSettings()
+    store.set_provider(api_key=KEY, persist_key=True)
+    assert store.api_key() == KEY
+    assert _disk_provider(settings_file)["api_key"] == ""
+    assert not _disk_provider(settings_file)["persist_key"]
+    assert ai_settings.AiSettings().api_key() == ""
 
 
 def test_legacy_plaintext_still_readable(settings_file):

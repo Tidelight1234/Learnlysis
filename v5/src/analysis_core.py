@@ -17,6 +17,7 @@
 """
 
 import os
+import ntpath
 import re
 
 import pandas as pd
@@ -350,7 +351,8 @@ def group_id_from_path(path, override=None):
     """组号默认取文件名去扩展名（`group_1.xlsx` → `group_1`），可被覆写。"""
     if override not in (None, ""):
         return sanitize_group_id(override)
-    return sanitize_group_id(os.path.splitext(os.path.basename(str(path)))[0])
+    # Imported paths may have been recorded on a different operating system.
+    return sanitize_group_id(os.path.splitext(ntpath.basename(str(path)))[0])
 
 
 def load_bundle(path, group_id=None, with_events=True):

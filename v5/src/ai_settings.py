@@ -9,7 +9,7 @@ API key、采样参数，以及用户自建的智能体档案（角色 / 附带�
 安全口径（照 AGENTS.md 与本项目一贯风格）：
 - api_key 落盘前先过 Windows DPAPI（见 secure_store.py）：密文带 `dpapi:` 前缀存进
   data/ai_settings.json，同机其他 Windows 账户 / 拷走的配置文件都读不出明文。
-  非 Windows 或加密失败时退回明文（UI 警示照旧留着），不因此丢用户的 key。
+  非 Windows 或加密失败时只在内存中保留，不把明文 key 写进设置文件。
   内存里始终是明文——ai_client 直接拿它发请求，解密只发生在读盘那一刻。
   勾选「本次不保存 key」时写盘前把 api_key 抹成空串，只留在内存里用一次。
 - 升级前就存过明文 key 的老配置文件照常能读（不带前缀即按明文原样返回），
@@ -120,14 +120,14 @@ def _reveal(stored):
 
 
 def _seal(plain):
-    """内存明文 → 盘上密文；DPAPI 不可用或调用失败时降级存明文（不静默丢 key）。"""
+    """Encrypt for disk; if protection fails keep the key in memory only."""
     text = str(plain or "")
     if not text:
         return ""
     token = secure_store.protect(text)
     if token is None:
-        logging.warning("DPAPI 不可用，api_key 将按明文保存（非 Windows 或加密调用失败）")
-        return text
+        logging.warning("DPAPI unavailable: API key remains in memory only")
+        return ""
     return token
 
 
@@ -270,12 +270,15 @@ class AiSettings:
             disk["provider"]["api_key"] = ""
         else:
             disk["provider"]["api_key"] = _seal(disk["provider"].get("api_key"))
+            if payload["provider"].get("api_key") and not disk["provider"]["api_key"]:
+                disk["provider"]["persist_key"] = False
         try:
             os.makedirs(data_dir, exist_ok=True)
             tmp = AI_SETTINGS_FILE + ".tmp"
             with open(tmp, "w", encoding="utf-8") as handle:
                 json.dump(disk, handle, ensure_ascii=False, indent=2)
             os.replace(tmp, AI_SETTINGS_FILE)
+            payload["provider"]["persist_key"] = disk["provider"].get("persist_key", True)
         except Exception as exc:                # noqa: BLE001 设置写失败不该打扰用户
             logging.warning("AI 设置保存失败：%s", exc)
             return False
