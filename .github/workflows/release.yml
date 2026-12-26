@@ -1,0 +1,112 @@
+name: Build release packages
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-tag:
+    name: Validate release tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a versioned commit from main
+        env:
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]; then
+            echo "Use vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-rc.N" >&2
+            exit 1
+          fi
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          python3 - <<'PY'
+          import ast, os, pathlib
+          tree = ast.parse(pathlib.Path('v5/src/config.py').read_text(encoding='utf-8-sig'))
+          version = next(ast.literal_eval(node.value) for node in tree.body
+                         if isinstance(node, ast.Assign) and any(
+                             isinstance(t, ast.Name) and t.id == 'APP_VERSION'
+                             for t in node.targets))
+          assert os.environ['TAG'][1:].split('-', 1)[0] == version, (
+              f"Tag {os.environ['TAG']} does not match APP_VERSION {version}")
+          PY
+
+  windows:
+    needs: validate-tag
+    uses: ./.github/workflows/build-windows.yml
+
+  macos:
+    needs: validate-tag
+    uses: ./.github/workflows/build-macos.yml
+
+  release:
+    name: Attach packages to draft release
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Learnlysis-*
+          path: downloaded
+          merge-multiple: true
+      - name: Verify and name all three packages
+        env:
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir release-assets
+          for platform in Windows-x64 macOS-arm64 macOS-x86_64; do
+            file="downloaded/Learnlysis-${platform}.zip"
+            test -s "$file"
+            unzip -tq "$file"
+            mv "$file" "release-assets/Learnlysis-${TAG}-${platform}.zip"
+          done
+          cd release-assets
+          sha256sum *.zip > SHA256SUMS.txt
+      - name: Create or complete draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Never overwrite a published release or an existing asset with a
+          # different checksum. Rerunning a partial draft upload is safe.
+          if gh release view "$TAG" --json isDraft,assets > release.json 2>/dev/null; then
+            test "$(jq -r .isDraft release.json)" = true || {
+              echo 'Release is already published; refusing to modify it.' >&2; exit 1;
+            }
+          else
+            flags=(--draft --verify-tag --generate-notes --title "Learnlysis $TAG")
+            if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$TAG" "${flags[@]}"
+            gh release view "$TAG" --json isDraft,assets > release.json
+          fi
+          for file in release-assets/*; do
+            asset="$(basename "$file")"
+            if jq -e --arg name "$asset" '.assets[] | select(.name == $name)' release.json >/dev/null; then
+              # Verify duplicate names by downloading and comparing the bytes.
+              gh release download "$TAG" --pattern "$asset" --output "existing-$asset"
+              cmp "$file" "existing-$asset" || {
+                echo "Existing draft asset differs: $asset. Review it manually." >&2; exit 1;
+              }
+            else
+              gh release upload "$TAG" "$file"
+            fi
+          done
+          echo 'All assets are attached to the draft. Inspect and publish from Releases.'

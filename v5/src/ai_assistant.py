@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 import theme
 import user_state
 import ai_context
+import secure_store
 from ai_settings import settings, CONTEXT_KEYS, DEFAULT_AGENTS
 from ai_client import OpenAICompatClient, user_message
 from ai_worker import AiWorker
@@ -494,12 +495,16 @@ class AiAssistantModule(QWidget):
         lay.addLayout(grid, 0)      # 表单按自然高排；本卡不参与富余分配（按钮不得被顶出视口）
 
         self.no_save_key_check = QCheckBox("本次不保存 API Key（仅内存使用，退出即丢）")
+        if not secure_store.available():
+            self.no_save_key_check.setChecked(True)
+            self.no_save_key_check.setEnabled(False)
         lay.addWidget(self.no_save_key_check)
 
         warn = _AutoHeightLabel("Key 经 Windows DPAPI 加密后存于 data/ai_settings.json，只有当前 Windows "
                                 "账户能解开；绝不进存档/导出/日志。共用电脑请勾选「本次不保存」。")
         warn.setProperty("notice", True)
         lay.addWidget(warn)
+        warn.setVisible(secure_store.available())
 
         action_row = QHBoxLayout()
         action_row.setSpacing(6)
@@ -677,7 +682,7 @@ class AiAssistantModule(QWidget):
             self.maxtok_spin.setValue(int(provider.get("max_tokens", 1024)))
         except (TypeError, ValueError):
             self.maxtok_spin.setValue(1024)
-        self.no_save_key_check.setChecked(not provider.get("persist_key", True))
+        self.no_save_key_check.setChecked(not secure_store.available() or not provider.get("persist_key", True))
 
     def _on_toggle_key_visible(self, checked):
         self.key_edit.setEchoMode(QLineEdit.Normal if checked else QLineEdit.Password)
@@ -696,7 +701,9 @@ class AiAssistantModule(QWidget):
         provider = self._form_provider()
         provider["persist_key"] = not self.no_save_key_check.isChecked()
         settings.set_provider(**provider)
-        note = "设置已保存" if provider["persist_key"] else "设置已保存（本次未保存 Key）"
+        persisted = settings.provider().get("persist_key", False)
+        self.no_save_key_check.setChecked(not persisted or not secure_store.available())
+        note = "设置已保存" if persisted else "设置已保存（本次未保存 Key）"
         self._set_status(note, "saved")
 
     def _set_status(self, text, level="idle"):

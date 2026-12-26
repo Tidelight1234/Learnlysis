@@ -333,7 +333,9 @@ class TestProbeAndInstall:
         assert bool(status["available"]) == bool(status["rscript"])
 
     def test_find_rscript_never_raises(self):
-        assert rb.find_rscript() is None or os.path.isfile(rb.find_rscript())
+        # The documented no-R sentinel is an empty string.
+        found = rb.find_rscript()
+        assert found == "" or (isinstance(found, str) and os.path.isfile(found))
 
     def test_run_reference_without_rscript_degrades(self, monkeypatch):
         monkeypatch.setattr(rb, "find_rscript", lambda: None)

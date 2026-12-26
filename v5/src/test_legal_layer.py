@@ -65,8 +65,16 @@ def test_NOTICE_如实交代第三方与_PySide6_风险():
     for comp in ("PySide6", "pandas", "NumPy", "MiSans", "PyInstaller", "Cython"):
         assert comp in text, "NOTICE 少了 %s" % comp
     # PySide6 的 LGPL/GPL/商业多重授权与替换库义务必须在发行说明中交代
-    assert "LGPL" in text and "商业" in text and "替换" in text, \
-        "NOTICE 没有写明 PySide6 的许可风险"
+    # NOTICE may be written in English, Chinese, or both. Check the licensing
+    # concepts rather than requiring a particular translation of every term.
+    normalized = text.casefold()
+    assert "lgpl" in normalized, "NOTICE does not mention LGPL"
+    assert re.search(r"(?<![a-z])gpl(?:v?\d+)?\b", normalized), \
+        "NOTICE does not mention the distinct GPL terms"
+    assert "commercial" in normalized or "商业" in text, \
+        "NOTICE does not mention commercial licensing"
+    assert re.search(r"\breplac(?:e|ement|ing)\b", normalized) or "替换" in text, \
+        "NOTICE does not mention shared-library replacement"
 
 
 # ---------------------------------------------------------------- 源文件版权头
