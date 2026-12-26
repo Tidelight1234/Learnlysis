@@ -14,12 +14,20 @@
 用法：``python _gen_testdata.py``，产物写 ``_testdata/``（已在 .gitignore）。
 """
 
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
+
 import os
 import sys
 
 import pandas as pd
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(SRC_ROOT))
 
 import interaction_model as im
 
@@ -36,7 +44,7 @@ DIM_CODES = [("A", "B", "C"),               # 主维：三段式转移的载体
 #: 组结果（Group_Info.outcome）：两类交替，保证“带 outcome 的组 ≥ 3 且 ≥ 2 类”，
 #: IND12 的 outcome 路径与 GRP10 / IND15 的监督分支以此处为唯一来源。
 OUTCOMES = ("高绩效", "低绩效", "高绩效", "低绩效")
-OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_testdata")
+OUT_DIR = os.path.join(str(SRC_ROOT), "_testdata")
 
 
 # ------------------------------------------------------------------ 序列构造

@@ -1,16 +1,24 @@
 """离屏渲染截图：把主窗口四个标签页在浅/深两套主题下导出 PNG，供人工目视验收。"""
+
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
 import os
 import sys
 import time
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(SRC_ROOT))
 
 from PySide6.QtWidgets import QApplication
 
 import theme
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+OUT = os.path.join(str(SRC_ROOT),
                    "..", "..", "..", "ui-mockups", "shots")
 os.makedirs(OUT, exist_ok=True)
 

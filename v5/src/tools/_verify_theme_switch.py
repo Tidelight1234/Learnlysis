@@ -1,9 +1,17 @@
 """真屏验收：走界面同款路径（菜单「深色模式」）切换主题，检查视频占位底色是否立即同步。"""
+
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
 import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(SRC_ROOT))
 os.environ.setdefault("QT_MULTIMEDIA_PREFERRED_PLUGINS", "windowsmediafoundation")
 
 from PySide6.QtCore import QPoint

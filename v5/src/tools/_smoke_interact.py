@@ -2,6 +2,14 @@
 
 PySide6 槽函数中未捕获的异常会直接终止进程，所以这里逐个调用并单独捕获。
 """
+
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
 import glob
 import os
 import sys
@@ -9,7 +17,7 @@ import tempfile
 import traceback
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(SRC_ROOT))
 
 from PySide6.QtCore import QPointF, Qt, QEvent
 from PySide6.QtGui import QMouseEvent, QKeyEvent
@@ -92,7 +100,7 @@ def _record_at(text):
 import analysis_methods as am                    # noqa: E402
 import interaction_model as im                   # noqa: E402
 
-_TESTDATA = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+_TESTDATA = sorted(glob.glob(os.path.join(str(SRC_ROOT),
                                           "_testdata", "*.xlsx")))
 
 

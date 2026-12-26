@@ -4,6 +4,14 @@
 不依赖 Qt，只用 pandas / matplotlib(Agg)。
 """
 
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
+
 import os
 import sys
 import warnings
@@ -18,7 +26,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(SRC_ROOT))
 
 import theme                       # noqa: E402  仅用 sync_figure / CATEGORY_COLORS
 from statistic_visualization_data import (CodingDataset, load_dataframe,
@@ -27,7 +35,7 @@ import statistic_visualization_methods as AM      # noqa: E402
 import statistic_visualization_plots as AP        # noqa: E402
 
 GROUP1 = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__))))), "Results", "testfile", "group_1.xlsx")
+    str(SRC_ROOT)))), "Results", "testfile", "group_1.xlsx")
 
 failures = []
 

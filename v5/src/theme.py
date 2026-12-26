@@ -124,7 +124,7 @@ TOKENS = {
         "tab_btn_hover": "#EFECFD", "tab_btn_press": "#E4DEFC",
         "track": "#ECECF2", "hover_row": "#F7F7FB",
         "dim_head": "#ECECF2", "dim_row": "#F4F4F7",
-        "stage": "#17181D", "video_bg": "#000000",
+        "stage": "#17181D", "video_bg": "#000000", "stage_text": "#FFFFFF",
         "scroll_thumb": "#D9D9E3", "scroll_thumb_hover": "#C4C4D2",
         "disabled_bg": "#F2F2F6",
         "success": "#3BA55D", "warn": "#E3A008", "danger": "#E5484D",
@@ -147,7 +147,7 @@ TOKENS = {
         "dim_head": "#2A2A33", "dim_row": "#24242C",
         # 深色下视频占位底是白的，舞台边框若还是近黑就会在白块外圈出一圈黑边。
         # 取同色让两者连成一整块白（视频画面自身的信箱边本来也填 video_bg）。
-        "stage": "#FFFFFF", "video_bg": "#FFFFFF",
+        "stage": "#FFFFFF", "video_bg": "#FFFFFF", "stage_text": "#000000",
         "scroll_thumb": "#3A3A46", "scroll_thumb_hover": "#4A4A58",
         "disabled_bg": "#24242C",
         "success": "#4CC179", "warn": "#F0B429", "danger": "#F2555A",
@@ -206,6 +206,10 @@ QPushButton[btn="primary"] {{ background: {purple}; border-color: transparent; c
 QPushButton[btn="primary"]:hover {{ background: {purple_ink}; }}
 QPushButton[btn="primary"]:pressed {{ background: {purple}; }}
 QPushButton[btn="primary"]:disabled {{ background: {disabled_bg}; color: {ink3}; }}
+QPushButton[btn="videoCollapse"] {{ background: {tint}; border: 1px solid {line}; border-radius: 9px; padding: 0px; min-height: 0px; }}
+QPushButton[btn="videoCollapse"]:hover {{ background: {tint2}; border-color: {line_strong}; }}
+QPushButton[btn="videoCollapse"]:pressed {{ background: {tint2}; border-color: {purple}; }}
+QPushButton[btn="videoCollapse"]:focus {{ border-color: {purple}; }}
 QPushButton[btn="ghost"] {{ background: transparent; border: none; border-radius: 8px; padding: 4px 8px; }}
 QPushButton[btn="ghost"]:hover {{ background: {tint}; color: {purple_ink}; }}
 QPushButton[btn="ghost"]:pressed {{ background: {tint2}; }}
@@ -363,6 +367,7 @@ QListWidget::item:selected {{ background: {tint}; color: {purple_ink}; font-weig
 QWidget[card="true"] {{ background: {card}; border: 1px solid {line}; border-radius: 14px; }}
 QWidget[card="true"]:hover {{ border-color: {line_strong}; }}
 QWidget[videoStage="true"] {{ background: {stage}; border-radius: 10px; }}
+QLabel[videoTitle="true"] {{ color: {stage_text}; background: {stage}; }}
 /* 视频占位背景（无视频时 QVideoWidget 的填充色）故意不走 QSS：
    它是带独立 HWND 的原生窗体，样式表要等延迟的 polish 才落画，且 Qt 的重绘不会让
    Win32 客户区失效，主题切换后旧色会一直残留。改由 video_player 直写 palette(Window)

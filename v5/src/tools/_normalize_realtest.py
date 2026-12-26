@@ -12,15 +12,23 @@
 
 from __future__ import annotations
 
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
+
 import os
 import re
 import sys
 
 import pandas as pd
 
-SRC_GLOB = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+SRC_GLOB = os.path.join(str(SRC_ROOT),
                         "..", "..", "..", "Results", "testfile", "group_*.xlsx")
-DST_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_testdata_real")
+DST_DIR = os.path.join(str(SRC_ROOT), "_testdata_real")
 
 #: 老导出里的拼写错误列名：只认这一种变体，别的形状一律不猜
 TYPO_COLUMN_RE = re.compile(r"^(S\d+)Eoding_(\d+)$")

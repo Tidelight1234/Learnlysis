@@ -252,3 +252,28 @@ def test_config_literals_能算出拼接式常量():
     for key in ps.CONFIG_KEYS:
         assert got[key] == getattr(config, key), key
     assert ps.config_literals(("NO_SUCH_KEY",))["NO_SUCH_KEY"] == ""
+
+
+def test_grouped_source_is_flattened_without_dev_files(tmp_path):
+    src, dst = tmp_path / "src", tmp_path / "stage"
+    for group in ("analysis", "security", "tests", "tools", "assets"):
+        (src / group).mkdir(parents=True)
+    for relative in ("analysis/analysis_core.py", "security/integrity.py",
+                     "tests/test_example.py", "tools/_smoke_example.py", "assets/a.ttf"):
+        (src / relative).write_text("x", encoding="utf-8")
+    assert ps.copy_tree(src, dst) == 3
+    assert (dst / "analysis_core.py").is_file()
+    assert (dst / "integrity.py").is_file()
+    assert (dst / "assets/a.ttf").is_file()
+    assert not (dst / "tests").exists()
+    assert not (dst / "tools").exists()
+    assert not (dst / "analysis").exists()
+
+
+def test_grouped_source_rejects_duplicate_flat_module(tmp_path):
+    src, dst = tmp_path / "src", tmp_path / "stage"
+    (src / "analysis").mkdir(parents=True)
+    (src / "analysis_core.py").write_text("x", encoding="utf-8")
+    (src / "analysis/analysis_core.py").write_text("y", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="Duplicate staged module"):
+        ps.copy_tree(src, dst)

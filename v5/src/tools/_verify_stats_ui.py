@@ -6,6 +6,14 @@
 运行：D:\\miniconda\\miniconda\\python.exe _verify_stats_ui.py
 """
 
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
+
 import os
 import shutil
 import sys
@@ -14,7 +22,7 @@ import time
 import traceback
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(SRC_ROOT))
 
 import json as _json
 import numpy as np
@@ -32,7 +40,7 @@ import statistic_visualization_plots as AP
 from data_encoder import FIXED_COL_COUNT
 from statistic_visualization import _CheckList, _Segmented
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = str(SRC_ROOT)
 GROUP1 = os.path.normpath(os.path.join(HERE, "..", "..", "Results",
                                        "testfile", "group_1.xlsx"))
 SHOTS = os.path.join(HERE, "_diag_shots")

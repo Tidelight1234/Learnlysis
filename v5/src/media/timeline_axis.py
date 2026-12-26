@@ -178,7 +178,7 @@ class TimeControls(QWidget):
         """接入视频模块：当前时间默认跟随播放头动态更新，不影响表格。"""
         self.video_player = player
         player.segment_start_changed.connect(self._on_video_seconds)
-        player.media_player.positionChanged.connect(self._on_video_position)
+        player.logical_position_changed.connect(self._on_video_position)
         self._on_video_seconds(player.current_position)
 
     def _on_video_position(self, ms):
@@ -216,7 +216,7 @@ class TimeControls(QWidget):
         theme.set_invalid(self.timepoint_edit, False)
         self._paint_state()
         if self.video_player is not None:
-            pos = self.video_player.media_player.position()
+            pos = self.video_player.logical_position()
             if pos >= 0:
                 self.show_timepoint(pos // 1000)
             else:

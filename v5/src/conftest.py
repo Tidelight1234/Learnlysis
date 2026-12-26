@@ -11,6 +11,9 @@ _V5_DIR = os.path.dirname(os.path.abspath(__file__))
 if _V5_DIR not in sys.path:
     sys.path.insert(0, _V5_DIR)
 
+from module_layout import activate
+activate()
+
 import pytest
 from PySide6.QtWidgets import QApplication
 

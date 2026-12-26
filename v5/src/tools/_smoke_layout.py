@@ -11,6 +11,14 @@
 依赖 `_testdata/`（先跑 `_gen_testdata.py`）；有 `_testdata_real/` 时再扫一趟真实数据——
 GRP01 那个「六条色带被撑成 26 in 画布」的病只在真实数据（7 组 × 18 状态 × 188 时点）上暴露。
 """
+
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
 import glob
 import itertools
 import os

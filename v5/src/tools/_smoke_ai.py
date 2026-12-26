@@ -4,6 +4,14 @@
 AI 助手页发送闭环 / main_window 第 5 个标签页集成。全部用注入的假传输，绝不发真实请求；
 offscreen 下 ai_settings.save() 被 _disk_writes_blocked 挡住，不碰工程 data/ai_settings.json。
 """
+
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
 import io
 import os
 import re
@@ -13,7 +21,7 @@ import time
 import urllib.error
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(SRC_ROOT))
 
 from PySide6.QtCore import QEventLoop, QRect, QTimer, Qt
 from PySide6.QtWidgets import QApplication, QComboBox
@@ -307,7 +315,7 @@ check("菜单容器的裁剪半径就是 MENU_RADIUS（不与下拉共用默认�
 _menu_probe.deleteLater()
 # 半径不再由调用点各写一份：除 theme.py 外，整棵源码树不许出现显式半径实参。
 _stray = []
-_src_dir = os.path.dirname(os.path.abspath(__file__))
+_src_dir = str(SRC_ROOT)
 for _name in sorted(os.listdir(_src_dir)):
     if not _name.endswith(".py") or _name == "theme.py":
         continue

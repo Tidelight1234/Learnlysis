@@ -12,6 +12,14 @@ torch / R 缺席时对应方法只断言"降级说明已给出"，不算失败�
 
 from __future__ import annotations
 
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
+
 import glob
 import os
 import sys
@@ -55,15 +63,15 @@ def configure_chart_fonts():
 
 configure_chart_fonts()
 
-DATA_GLOB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_testdata", "*.xlsx")
+DATA_GLOB = os.path.join(str(SRC_ROOT), "_testdata", "*.xlsx")
 
 #: 真实数据（汇总页导出的标准分析格式）：完成定义要求 IND/GRP 每个方法在它上面也能出结果。
 #: 读的是 `_testdata_real/` —— `Results/testfile/` 的副本，只把老导出的 `S1Eoding_1`
 #: 拼写错误补成 `Encoding`（原目录受保护，只读不写），副本由 `_normalize_realtest.py` 生成。
-REAL_GLOB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_testdata_real",
+REAL_GLOB = os.path.join(str(SRC_ROOT), "_testdata_real",
                          "group_*.xlsx")
 #: 副本没生成时的退路：直接读原目录，只有两个文件能解析出成员（等于跑不了跨组方法）
-REAL_GLOB_RAW = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+REAL_GLOB_RAW = os.path.join(str(SRC_ROOT),
                              "..", "..", "Results", "testfile", "group_*.xlsx")
 #: 只取前 N 个可用组：规范化后 24 个文件里有 23 个可解析（55 个独立学生），全跑一遍
 #: 会把 OM/DTW 的距离矩阵推到五十多条序列；8 组已足够让 students>=8 与 groups>=3 成立

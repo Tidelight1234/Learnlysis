@@ -1,10 +1,18 @@
 """离屏冒烟测试：构造 MainWindow，来回切换深/浅色，验证图标、阴影、图表随主题重绘。"""
+
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
 import json
 import os
 import sys
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(SRC_ROOT))
 
 import numpy as np
 from matplotlib import colors as mcolors
@@ -198,7 +206,7 @@ check("a bound icon has pixels", color_light is not None, color_light)
 # 真数据上工作台：IND / GRP 各出一个真图，后面的主题往返全部看这两张
 import glob as _glob
 
-_TESTDATA = sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+_TESTDATA = sorted(_glob.glob(os.path.join(str(SRC_ROOT),
                                            "_testdata", "*.xlsx")))
 check("合成数据就绪", bool(_TESTDATA), _TESTDATA[:1])
 if _TESTDATA:

@@ -1308,6 +1308,7 @@ class MainWindow(QMainWindow):
 
     def _bind_video_signals(self):
         """存档里只记当前视频路径：列表增减与切项都要跟上。"""
+        self.video_player.videos_changed.connect(self.mark_dirty)
         self.video_player.file_list.currentItemChanged.connect(self.mark_dirty)
         model = self.video_player.file_list.model()
         if model is not None:
@@ -1319,6 +1320,8 @@ class MainWindow(QMainWindow):
         """构建存档数据"""
         archive_data = {
             "video": self.video_player.current_file_path,
+            "videos": self.video_player.video_entries(),
+            "video_settings": self.video_player.video_settings(),
             "tabs": [],
             "summary": [],
             "summary_columns": [],
@@ -1825,9 +1828,8 @@ class MainWindow(QMainWindow):
 
     def _apply_archive(self, archive_data):
         # 恢复视频（不在播放列表里就补上，再按老口径装载）
-        video_path = archive_data.get("video")
-        if video_path and os.path.exists(video_path):
-            self.video_player.reveal_in_playlist(video_path)
+        self.video_player.restore_videos(archive_data.get("videos"), archive_data.get("video"),
+                                         archive_data.get("video_settings") or {})
 
         # 清空现有编码个体标签页（除了数据汇总）
         for i in reversed(range(self.tabmodule_widget.count())):

@@ -18,6 +18,8 @@ import pytest
 import config
 
 APP_DIR = Path(__file__).resolve().parent
+if APP_DIR.name == "tests":
+    APP_DIR = APP_DIR.parent
 
 
 def _find_legal_root():
@@ -109,7 +111,7 @@ def test_版本号只在_config_里定义():
     """别的模块只许 ``from config import APP_VERSION``；再开一份常量必漏改一处。"""
     pattern = re.compile(r"^\s*(?:APP_)?VERSION\s*=", re.MULTILINE)
     offenders = []
-    for path in APP_DIR.glob("*.py"):
+    for path in APP_DIR.rglob("*.py"):
         if path.name.startswith(("_", "test_")) or path.name == "conftest.py":
             continue
         if path.name != "config.py" and pattern.search(path.read_text(encoding="utf-8")):

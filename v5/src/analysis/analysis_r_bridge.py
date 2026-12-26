@@ -44,7 +44,9 @@ import pandas as pd
 from config import R_SETTINGS_FILE
 
 #: R 参考脚本目录（随应用一起发布，非产品数据）
-R_REFS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "r_refs")
+from module_layout import source_root
+
+R_REFS_DIR = str(source_root() / "r_refs")
 #: 单次 Rscript 调用的硬超时：TraMineR 大规模 seqdist 也够用，又不至于挂死 UI
 TIMEOUT_SECONDS = 120
 DEFAULT_ATOL = 1e-6

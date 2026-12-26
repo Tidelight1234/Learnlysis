@@ -4,6 +4,14 @@
 sklearn（核心依赖），Worker 走真 QThread（轮询等完成），写回打到真实编码页验不变式（只填空、
 不覆盖人工码、标注本地建议、可撤销）。save/load 用临时目录，全程不写 data/、不联网。
 """
+
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
 import os
 import sys
 import time
@@ -11,7 +19,7 @@ import tempfile
 import traceback
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(SRC_ROOT))
 
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication

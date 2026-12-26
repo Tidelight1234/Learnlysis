@@ -103,7 +103,7 @@ def _keep_file(name: str) -> bool:
 
 
 def _excluded_dir(name: str) -> bool:
-    return name in EXCLUDE_DIRS or name.startswith("_diag") or name.startswith("_testdata")
+    return name in {"tests", "tools"} or name in EXCLUDE_DIRS or name.startswith("_diag") or name.startswith("_testdata")
 
 
 def copy_tree(src: Path, dst: Path) -> int:
@@ -121,11 +121,15 @@ def copy_tree(src: Path, dst: Path) -> int:
             continue
         dirs[:] = sorted(d for d in dirs
                          if not _excluded_dir(d) and (here / d).resolve() != dst_resolved)
-        target = dst / here.relative_to(src)
+        from module_layout import SOURCE_GROUPS
+        relative = here.relative_to(src)
+        target = dst if len(relative.parts) == 1 and relative.name in SOURCE_GROUPS else dst / relative
         target.mkdir(parents=True, exist_ok=True)
         for name in sorted(files):
             if not _keep_file(name):
                 continue
+            if (target / name).exists() and target == dst:
+                raise RuntimeError(f"Duplicate staged module: {name}")
             shutil.copy2(str(here / name), str(target / name))
             copied += 1
     return copied
@@ -459,7 +463,7 @@ def verify(root: Path, extra_args) -> int:
         src = APP_DIR / name
         if src.exists():
             _sh.copy2(str(src), str(root / name))
-    for src in sorted(APP_DIR.glob("test_*.py")):
+    for src in sorted((APP_DIR / "tests").glob("test_*.py")):
         _sh.copy2(str(src), str(root / src.name))
     for fixture in ("_testdata", "_testdata_real"):
         src = APP_DIR / fixture

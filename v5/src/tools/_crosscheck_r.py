@@ -14,6 +14,14 @@ R 缺席时本脚本只打印降级说明并以 0 退出（Python 实现始终�
 
 from __future__ import annotations
 
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
+
 import glob
 import os
 import sys
@@ -27,7 +35,7 @@ import analysis_core as ac                           # noqa: E402
 import analysis_methods as am                        # noqa: E402
 import analysis_r_bridge as rb                       # noqa: E402
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = str(SRC_ROOT)
 DATA_GLOB = os.path.join(HERE, "_testdata", "*.xlsx")
 
 #: 默认参数之外还要推的分支（覆盖各条计算路径，不只是「能跑」）

@@ -5,6 +5,14 @@ GitHub Actions 的 YAML 在本机跑不了，但**语法**可以验：
   - run: 里的 PowerShell / bash：写进临时文件，用 PS Parser / bash -n 解析。
 这一步的存在理由：CI 里一个引号没配对，要等 push 上去、等 runner 跑 3 分钟才红。
 """
+
+from pathlib import Path as _LayoutPath
+import sys as _layout_sys
+SRC_ROOT = _LayoutPath(__file__).resolve().parents[1]
+_layout_sys.path.insert(0, str(SRC_ROOT))
+from module_layout import activate as _activate_layout
+_activate_layout()
+
 import io
 import os
 import re
@@ -16,7 +24,7 @@ import yaml
 
 #: 本脚本住在 version/v5，而被校验的 workflow 在仓库根的 .github/ 下。向上找到第一个
 #: 真的带 `.github` 的目录当作仓库根，而不是把目录层数算死（脚本再挪一次也不用改）。
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = str(SRC_ROOT)
 REPO = HERE
 while REPO and not os.path.isdir(os.path.join(REPO, ".github")):
     parent = os.path.dirname(REPO)
