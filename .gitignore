@@ -8,6 +8,10 @@
 !LGPL-3.0.txt
 !PYTHON-LICENSE.txt
 !requirements*.txt
+!.github/
+!.github/workflows/
+!.github/workflows/*.yml
+!build_macos.sh
 !THIRD_PARTY_LICENSES/
 !THIRD_PARTY_LICENSES/**
 !v5/
@@ -29,3 +33,4 @@ v5/dist/Learnlysis/data/
 v5/dist/Learnlysis/data/**
 # Release archives belong in GitHub Releases, not in Git history.
 v5/dist/*.zip
+v5/dist/macos-*/
