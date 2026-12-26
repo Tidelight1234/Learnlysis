@@ -406,6 +406,12 @@ $piArgs = @(
 )
 
 # 控制台开关放在这里而不是数组里：CI 恒定 --windowed，本地排查时才要黑窗。
+# Bundle theme images and optional R reference scripts.
+foreach ($image in Get-ChildItem (Join-Path $Here "assets") -Filter *.png -File) {
+    $piArgs += "--add-data=$($image.FullName);assets"
+}
+$piArgs += "--add-data=$Here\r_refs;r_refs"
+
 if ($Console) { $piArgs += "--console" } else { $piArgs += "--windowed" }
 
 # exe 属性页（右键 → 详细信息）：版本号与 build_id 从 stage 的 manifest 来，
