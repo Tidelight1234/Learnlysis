@@ -2,9 +2,11 @@ name: Build macOS APP
 
 on:
   workflow_dispatch:
+  workflow_call:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
-    tags: ['v*']
     paths:
       - 'v5/src/**'
       - 'v5/platform/mac/**'
@@ -39,7 +41,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
           architecture: ${{ matrix.arch == 'arm64' && 'arm64' || 'x64' }}
