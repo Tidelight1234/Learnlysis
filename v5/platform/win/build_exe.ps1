@@ -227,6 +227,8 @@ os.environ['QT_QPA_PLATFORM'] = 'offscreen'
 import sys
 from PySide6.QtWidgets import QApplication
 app = QApplication(sys.argv)
+from module_layout import activate
+activate()
 import theme, icon_provider, config, interaction_model, timeline_axis
 import analysis_core, analysis_methods, analysis_params, analysis_features
 import analysis_plots, analysis_export, analysis_r_bridge
@@ -412,6 +414,11 @@ foreach ($image in Get-ChildItem (Join-Path $Here "assets") -Filter *.png -File)
 }
 $piArgs += "--add-data=$Here\r_refs;r_refs"
 
+if ($NoHarden) {
+    foreach ($group in @("ui", "media", "coding", "framework", "analysis", "ai", "security")) {
+        $piArgs += "--paths=$(Join-Path $SrcDir $group)"
+    }
+}
 if ($Console) { $piArgs += "--console" } else { $piArgs += "--windowed" }
 
 # exe 属性页（右键 → 详细信息）：版本号与 build_id 从 stage 的 manifest 来，

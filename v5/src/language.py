@@ -303,6 +303,24 @@ _EN.update({
     "播放": "Play",
 })
 
+_EN.update({
+    "双击设为主视频；所有视频同步播放": "Double-click to set the primary video; all videos play in sync",
+    "收起视频操作栏": "Hide video controls", "展开视频操作栏": "Show video controls",
+    "声音来源": "Audio source", "静音": "Mute", "仅播放选中视频的声音": "Play audio from the selected video only",
+    "视频布局": "Video layout", "左右布局": "Side by side", "上下布局": "Stacked",
+    "切换视频显示方向，不影响播放": "Change video arrangement without interrupting playback",
+    "输入秒数或时:分:秒，回车或离开输入框确认": "Enter seconds or HH:MM:SS; press Enter or leave the field to confirm",
+    "请输入有效起点，且起点必须小于视频时长。": "Enter a valid start position before the end of the video.",
+
+    "移除": "Remove", "移除选中视频": "Remove selected video",
+    "起点：": "Start: ", "设置该视频对应同步时间 0 的源视频位置": "Set this video's source position at shared time zero",
+    "视频尚未就绪，请检查文件后重试。": "Videos are not ready. Check the files and try again.",
+    "该视频无法播放，请检查格式或解码器。": "Cannot play this video. Check its format or decoder.",
+})
+
+_EN["视频没有共同的可播放区间，请检查各视频起点。"] = "The videos have no common playable interval. Check their start positions."
+
+
 _SOURCE_BY_EN = {english: chinese for chinese, english in _EN.items()}
 
 
@@ -508,3 +526,4 @@ def _select_language(value, parent, title):
     if value == current_language():
         return
     set_language(value)
+

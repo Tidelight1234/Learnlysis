@@ -23,13 +23,15 @@ PY="$VENV/bin/python"
 export QT_QPA_PLATFORM=offscreen
 export PYTHONUTF8=1
 
+"$PY" -m pytest -q "$PLATFORM/test_qtgui_hook.py"
 cd "$SRC"
-"$PY" -m pytest -q test_smoke_imports.py
+"$PY" -m pytest -q tests/test_smoke_imports.py
 "$PY" _protect_stage.py --out "$STAGE" --require-compiled --verify
 VERSION="$("$PY" -c 'import _protect_stage; print(_protect_stage.app_version())')"
 cd "$STAGE"
 
 args=(--onedir --windowed --clean --noconfirm --noupx --name Learnlysis
+  --additional-hooks-dir "$PLATFORM/hooks"
   --target-arch "$ARCH" --osx-bundle-identifier org.learnlysis.app
   --icon "$PLATFORM/logo.icns" --distpath "$DIST" --workpath "$WORK" --specpath "$WORK"
   --collect-submodules hmmlearn

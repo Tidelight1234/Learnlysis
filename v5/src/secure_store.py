@@ -7,8 +7,8 @@
   拷走的 data/ai_settings.json 都读不出明文；
 - 但同一个用户自己仍能解开（那本来就是他的 key），这是设计使然，不是漏洞。
 
-非 Windows 平台没有 DPAPI，protect()/unprotect() 直接返回 None，由上层降级成
-明文存储（并在 UI 上照旧警示）。只依赖 ctypes + crypt32.dll，不引任何第三方库。
+非 Windows 平台没有 DPAPI，protect()/unprotect() 直接返回 None，上层只在内存
+保留密钥，不写入明文。只依赖 ctypes + crypt32.dll，不引任何第三方库。
 
 密文用 `dpapi:` 前缀 + base64 落进 JSON，既 JSON-safe，又能和历史遗留的明文
 api_key 区分开：读到不带前缀的旧值时原样返回，老用户升级后不必重填 key。
@@ -71,7 +71,7 @@ def _drain(out_blob):
 
 
 def protect(plaintext):
-    """把明文加密成 `dpapi:<base64>` 串；不可用或失败时返回 None（上层降级明文）。"""
+    """Return a DPAPI token, or None if protected persistence is unavailable."""
     if not _IS_WINDOWS or plaintext is None:
         return None
     try:

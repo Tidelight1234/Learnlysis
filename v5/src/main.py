@@ -12,6 +12,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QMessageBox, QStyleFactory
 from PySide6.QtGui import QIcon, QGuiApplication
 
+from module_layout import activate
+activate()
+
 import config
 from main_window import MainWindow
 import icon_provider
